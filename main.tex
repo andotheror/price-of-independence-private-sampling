@@ -1,0 +1,362 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+\usepackage[preprint]{icml2027}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Poi}{\mathrm{Poi}}
+\hypersetup{pdfauthor={}}
+\icmltitlerunning{The Price of Independence in Private Sampling}
+\ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
+\begin{document}
+\twocolumn[
+\icmltitle{The Price of Independence in Private Sampling}
+\icmlsetsymbol{equal}{*}
+\begin{icmlauthorlist}
+\icmlauthor{Pahan Dewasurendra}{x}
+\end{icmlauthorlist}
+\icmlaffiliation{x}{Johns Hopkins University}
+
+\icmlkeywords{differential privacy, private sampling, synthetic data, independence}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+We observe $n$ records from an unknown distribution $P$ on $k$ points and want to release $m$ synthetic records under $(\varepsilon,\delta)$-differential privacy. Their joint law should be within total variation $\alpha$ of $m$ independent draws from $P$. It was asked whether approximate privacy, that is $\delta>0$, is necessary to avoid a cost of $\frac{m^2k}{\alpha\varepsilon}$ records. We show that the answer depends on whether the released records must be exactly independent of each other. If they may depend on each other, pure privacy needs only $\Theta(\frac{mk}{\alpha\varepsilon})$ records, and a small $\delta$ does not help. If they must be independent, pure privacy needs $\Theta(\frac{m^2k}{\alpha\varepsilon})$ records. For $0<\delta\le\frac{\alpha\varepsilon}k$ the cost is $\Theta(\frac{\ell mk}{\alpha\varepsilon})$, where $\ell\in[1,m]$ solves $\varepsilon(\frac\alpha{k\ell})^\ell=\delta$ or is $m$ if there is no solution. The same holds up to constants if the independent records may have different laws. So independence costs the factor $\ell$, which is of order $\log\frac\varepsilon\delta/\log\frac{k\ell}\alpha$ and grows to $m$ for small $\delta$. One sampler attains this for all $\delta$. The reason for the price is that independent records repeat a rare point $\ell$ times with the $\ell$-th power of a small probability, which privacy can only change by a limited factor. Rare points also cause the factor $\frac1\alpha$. If all probabilities are at least $\frac1{2k}$ and $m\ge20k$, dependent records need only $m+\frac{\sqrt{mk}}\varepsilon$ private records up to logarithms in $k$, $\frac1\alpha$ and $\frac1\varepsilon$, and this is optimal up to these logarithms. The sampler thins the counts of the data and changes the law of the thinned counts only where it would violate privacy.
+\end{abstract}
+
+\section{Introduction}
+
+Synthetic records are useful if an analyst can treat them as real ones. The natural guarantee is that the whole batch is close in law to a batch of fresh records. If $m$ released records are within total variation $\alpha$ of $P^{\otimes m}$, then any test, estimate or plot computed from the batch has the same distribution as for real data, up to an event of probability $\alpha$. We ask how many private records are needed to release such a batch when $P$ is an arbitrary distribution on $k$ points.
+
+\begin{definition}\label{def}
+A mechanism $M$ maps $n$ records in $[k]$ to $m$ records in $[k]$. It is $(\eps,\delta)$-differentially private if $\Pr(M(x)\in E)\le e^\eps\Pr(M(x')\in E)+\delta$ for all events $E$ and all data sets $x,x'$ that differ in one record \citep{dwork}. For $\delta=0$ we say $\eps$-private or pure. $M$ has joint error $\alpha$ on a class $\cP$ if for all $P\in\cP$ the law of $M(X)$ with $X\sim P^{\otimes n}$ is within total variation $\alpha$ of $P^{\otimes m}$.
+\end{definition}
+
+For $m=1$ the answer is $\Theta(\frac k{\alpha\eps})$ \citep{raskhodnikova}. \citet{cheu} studied batches. In their definition the released records must in addition be independent of each other.
+
+\begin{definition}\label{def:strong}
+$M$ is an independent sampler on $\cP$ if for each $P\in\cP$ the released records are independent with a common law when $X\sim P^{\otimes n}$.
+\end{definition}
+
+So independence means independent and identically distributed here, as in previous work. In Theorem~\ref{th:noniid} we also treat independent records with different laws. An independent sampler with joint error $\alpha$ is called a strong multi-sampler by \citet{cheu}. Under pure privacy they need $\frac{m^2k}{\alpha\eps}$ records, since each of the $m$ records is made from separate data with error $\frac\alpha m$. Under approximate privacy they save a factor $m$ through shuffling, up to logarithms. They asked whether approximate privacy is necessary for this. They also proposed to study samplers without the requirement of independence. For Gaussians and approximate privacy \citet{moayedi} showed that independence costs at most logarithmic factors. We determine what it costs on $k$ points.
+
+\paragraph{Results.} Let $\eps\le1$ and let $\alpha$ be smaller than an absolute constant.
+\begin{itemize}\itemsep0pt
+\item \textbf{Dependent records.} If $n\ge\frac{2mk}{\alpha\eps}$, sampling without replacement from a noisy histogram is $\eps$-private and has joint error $\alpha$ (Theorem~\ref{th:up}). Every $(\eps,\delta)$-private mechanism with $\delta\le\frac{2\alpha\eps}{k}$ needs $\frac{c\,mk}{\alpha\eps}$ records (Theorem~\ref{th:low}).
+\item \textbf{Independent records.} Under pure privacy $\frac{2m^2k}{\alpha\eps}$ records are sufficient and $\frac{c\,m^2k}{\alpha\eps}$ are necessary. For $1\le\ell\le m$, $\frac{4\ell mk}{\alpha\eps}$ records are sufficient if $\delta\ge\eps(\frac\alpha{k\ell})^\ell$, and $\frac{c\,\ell mk}{\alpha\eps}$ are necessary if $\delta\le\eps(\frac\alpha{k\ell})^\ell$ (Theorems~\ref{th:indup} and~\ref{th:indlow}).
+\item \textbf{Spread distributions.} If all probabilities are at least $\frac1{2k}$ and $m\ge k$, then
+\[n\ge C\Bigl(m+\frac{kL}\eps+\frac{\sqrt{mkL}}\eps\Bigr),\quad L=\log\frac{40k}{\alpha\eps},\]
+is sufficient for an $\eps$-private mechanism with dependent records (Theorem~\ref{th:spread}). For $m\ge20k$ and joint error $\frac1{25}$ one needs $n\ge\max\{\frac m{14},\frac{\sqrt{mk}}{17\,\eps}\}$ (Theorem~\ref{th:spreadlow}). For independent records and pure privacy the cost is $\frac{mk}\eps$ up to logarithms if $m\ge2000k$ (Proposition~\ref{prop:spreadind}).
+\end{itemize}
+So the answer to the question of \citet{cheu} is yes for independent records and no for dependent ones. For an analyst the two kinds of batches are equally good, since the guarantee is the same $\alpha$. The requirement of independence alone makes the difference between $m$ and $m^2$, and between pure and approximate privacy.
+
+The reason can be seen for $\ell=m$. If a rare point has probability $q$ in the released law, then an independent batch consists only of copies of this point with probability $q^m$. Suppose that the point occurs $N$ times in the data. Privacy bounds the ratio between $q^m$ and the corresponding probability $q_0^m$ for $N=0$ by $e^{\eps N}$. So $q\le e^{\eps N/m}q_0$, and the sampler can react to the point only if $N\gtrsim\frac m\eps$. For dependent batches the relevant event is a single occurrence, and $N\gtrsim\frac1\eps$ is enough. A dependent sampler makes its errors in bulk. If the noise creates a point that is not in the data, then a batch may contain it several times.
+
+The last item shows that a large dependent batch from a spread distribution is cheap. The cost of privacy per released record decreases as $\sqrt{k/m}/\eps$, and a very accurate batch costs only a logarithm more than a rough one. If $s$ points are rare and the others spread, the cost of dependent records in the first item applies with $s$ in place of $k$ (Corollary~\ref{cor:mixed}). For this part we need a third mechanism, clipped thinning. It starts from the exact sampler, which keeps each record with probability $t\approx\frac mn$. This sampler is not private. The probability that a released count is $r$ changes by a factor of $\frac{(1-t)N}{N-r}$ if the count in the data changes from $N-1$ to $N$. For typical $r\approx tN$ this factor is close to one, and it violates privacy only for atypical $r$. We therefore replace the probabilities by their smallest majorant with a bounded logarithmic slope in $N$ and normalize. The total change is at most $\frac t{e^e-1}$ for slope $e$ and all $N$, and it is exponentially small in $N$.
+
+\begin{table}[t]
+\caption{Records needed for $m$ samples from $k$ points with joint error $\alpha$ for $\eps\le1$, up to constants and, where marked with $\sim$, logarithms. The number $\ell\in[1,m]$ solves $\eps(\frac\alpha{k\ell})^\ell=\delta$ or is $m$, and approximate privacy means $\delta\le\frac{\alpha\eps}k$ in the last rows. The first two rows are from \citet{cheu}, the others from this paper.}\label{tab}
+\vskip 0.05in\centering\small
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}llll@{}}
+\toprule
+batch&privacy&upper bound&lower bound\\\midrule
+independent&pure&$\frac{m^2k}{\alpha\eps}$&$\frac{\sqrt m\,k}{\alpha\eps}\;\sim$\\[3pt]
+independent&approximate&$\frac{mk}{\alpha\eps^2}\;\sim$&$\frac{\sqrt m\,k}{\alpha\eps}\;\sim$\\[3pt]\midrule
+independent&pure&\multicolumn{2}{l}{$\Theta(\frac{m^2k}{\alpha\eps})$}\\[3pt]
+independent&approximate&\multicolumn{2}{l}{$\Theta(\frac{\ell mk}{\alpha\eps})$}\\[3pt]
+dependent&pure, small $\delta$&\multicolumn{2}{l}{$\Theta(\frac{mk}{\alpha\eps})$}\\[3pt]
+independent, spread&pure&\multicolumn{2}{l}{$\frac{mk}\eps\;\sim$}\\[3pt]
+dependent, spread&pure, small $\delta$&\multicolumn{2}{l}{$m+\frac{\sqrt{mk}}\eps\;\sim$}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Related work.} Private sampling was introduced by \citet{raskhodnikova}, who also treat product distributions. \citet{tasnim} improve the constants for one record from a finite set and adapt the sampler to the data. \citet{ghazi} and \citet{iverson} study Gaussians. For one record from $k$ points with all probabilities at least $\frac bk$, the cost of pure privacy is known up to constants \citep{smooth}. For constant $b$ it is $k(\frac1\eps+\log\frac1\alpha)$, so the weak dependence on $\alpha$ for spread distributions was known for $m=1$. \citet{moayedi} show that $m$ samples from a $d$-dimensional Gaussian with unknown covariance need about $m+\frac{d\sqrt m}\eps$ records, with a lower bound for dependent records and an upper bound for independent ones. Finite sets behave differently, because the worst case is linear in $m$ and independence has a price that is unbounded as $\delta\to0$.
+
+The role of dependence was studied under local privacy, where one user protects the whole distribution $P$ and not a single record \citep{asoodeh}. On $k$ points dependence there increases the number of samples for a budget $\eps$ from $\frac\eps{\log\eps}$ to an exponential function of $\eps$. \citet{lee} compose optimal local samplers. The models are not comparable, since our mechanisms see $n$ records and protect one of them. \citet{axelrod} consider the release of more samples than were observed, without privacy. \citet{bi} study samplers that must not copy records. Majorants with bounded logarithmic slope are the standard way to extend a private mechanism from a part of the data sets to all of them \citep{borgs}. We apply such a majorant to a mechanism that is not private on any set of counts, and the main point is the bound on its normalization. For learning $P$ with error $\gamma$ the cost of privacy is $\frac k{\gamma\eps}$ \citep{acharya}. Drawing a batch from a learned distribution would require $\gamma\le\frac\alpha m$ in the worst case. This gives the correct order for dependent records, but it adds a statistical cost of order $\frac k{\gamma^2}=\frac{m^2k}{\alpha^2}$ that sampling avoids.
+
+\section{Dependent records}\label{sec:all}
+
+Let $N_j$ be the number of records equal to $j$. Let $Z_1,\dots,Z_k$ be independent with the discrete Laplace law $\Pr(Z=z)\propto e^{-\eps|z|/2}$ on the integers. The mechanism computes $\tilde N_j=\max\{N_j+Z_j,0\}$, forms the multiset with $\tilde N_j$ copies of $j$, and releases $m$ elements drawn without replacement in random order. If the multiset has fewer than $m$ elements, it releases $m$ copies of the first point.
+
+\begin{theorem}\label{th:up}
+The mechanism is $\eps$-private. For all $n\ge 2m$, all $\eps>0$ and all $P$ on $k$ points its joint error is at most $\frac{2mk}{n\eps}$.
+\end{theorem}
+\begin{proof}
+Replacing a record changes two counts by one, so the noisy counts are $\eps$-private, and the rest is postprocessing. For accuracy, note that $m$ elements drawn without replacement from the data have exactly the law $P^{\otimes m}$. We compare this for fixed data with the draw from the noisy multiset. Let $x=\sum_j(\tilde N_j-N_j)_+$ and $y=\sum_j(N_j-\tilde N_j)_+$. The two multisets share $n-y$ elements and have sizes $n$ and $n-y+x$. Suppose first that at least $m$ elements are shared. Then conditional on the event that all drawn elements are shared both draws have the same law. This event fails with probability at most $\frac{my}n$ in the data and $\frac{mx}{n-y+x}$ in the noisy multiset. Since $x n\le(x+y)(n-y+x)$ is equivalent to $yn+x^2-y^2\ge0$, and $y\le n$, both are at most $\frac{m(x+y)}n$. Two laws that agree conditional on events with probabilities at least $1-u$ and $1-v$ have total variation distance at most $\max\{u,v\}$. If fewer than $m$ elements are shared, then $y\ge n-m+1$, and $\frac{m(x+y)}n\ge1$ because $m(n-m+1)-n=(m-1)(n-m)\ge0$. So the bound holds in all cases. Finally $x+y\le\sum_j|Z_j|$ and $\E|Z_j|=\frac1{\sinh(\eps/2)}\le\frac2\eps$.
+\end{proof}
+
+The proof is short because it compares two samples and never compares a histogram with $P$. The sampling error of the histogram is not an error here. It is the randomness of the batch.
+
+\begin{theorem}\label{th:low}
+Let $k\ge2$, $\eps\le1$, $\alpha<\frac1{224}$ and $\delta\le\frac{2\alpha\eps}k$. Every $(\eps,\delta)$-private mechanism with joint error $\alpha$ for all distributions on $k+1$ points satisfies $n\ge\frac{mk}{56\,\alpha\eps}$.
+\end{theorem}
+\begin{proof}
+Let the points be $0,1,\dots,k$ and let $b=\min\{\frac1{n\eps},\frac1{4mk}\}$. For $S\subseteq[k]$ let $P_S$ give probability $b$ to each $j\in S$ and the rest to $0$. Let $E_j$ be the event that $j$ occurs in the released batch and all other released records are $0$ or $j$. The events $E_1,\dots,E_k$ are disjoint. Let $f_j(x)=\Pr(M(x)\in E_j)$ and let $Q_S(E_j)=\E f_j(X)$ for $X\sim P_S^{\otimes n}$.
+
+Privacy. Let $j\in S$ and $S'=S\setminus\{j\}$. Draw $X\sim P_S^{\otimes n}$ and let $X'$ be obtained by replacing each $j$ by $0$. Then $X'\sim P_{S'}^{\otimes n}$. Given $X'$, the number $H$ of replaced records is binomial with at most $n$ trials and success probability $q=\frac b{P_{S'}(0)}\le\frac{4b}3$, since $P_{S'}(0)\ge1-kb\ge\frac34$. Group privacy gives $f_j(X)\le e^{\eps H}f_j(X')+\delta\frac{e^{\eps H}-1}{e^\eps-1}$. Moreover $\E[e^{\eps H}\mid X']\le e^{nq(e^\eps-1)}\le e^{\frac43(e-1)nb\eps}\le e^{2.3}<10$, because $e^\eps-1\le(e-1)\eps$ and $nb\eps\le1$. Hence
+\begin{equation}\label{eq:priv}
+Q_S(E_j)\le10\,Q_{S'}(E_j)+\frac{10\,\delta}\eps.
+\end{equation}
+
+Accuracy. Let $S$ be a uniformly random subset. Under $P_S^{\otimes m}$ no $E_j$ with $j\notin S$ can occur, so $\sum_{j\notin S}Q_S(E_j)\le\alpha$. For $j\in S$ the event $E_j$ contains the event that $j$ occurs once and all other records are $0$, so $P_S^{\otimes m}(E_j)\ge mb(1-kb)^{m-1}\ge\frac34mb$, because $mkb\le\frac14$. Therefore $\sum_{j\in S}Q_S(E_j)\ge\frac34mb|S|-\alpha$. We take expectations over $S$. For each $j$ the set $S\setminus\{j\}$ given $j\in S$ has the same law as $S$ given $j\notin S$, and both conditions have probability $\frac12$. So \eqref{eq:priv} yields
+\begin{align*}
+\frac38mkb-\alpha&\le\E\sum_{j\in S}Q_S(E_j)\\
+&\le10\,\E\sum_{j\notin S}Q_S(E_j)+\frac{5k\delta}\eps\le20\alpha.
+\end{align*}
+So $\alpha\ge\frac{mkb}{56}$. If $b=\frac1{4mk}$, then $\alpha\ge\frac1{224}$, which is excluded. So $b=\frac1{n\eps}$ and $n\ge\frac{mk}{56\alpha\eps}$.
+\end{proof}
+
+The hard distributions have $k$ points that are so rare that each occurs about $\frac1\eps$ times in the data. Privacy does not allow the mechanism to tell such a point from one with probability zero. So a constant fraction of the rare points in the batch must be wrong. A batch has $m$ chances to contain a rare point, which gives the factor $m$. The dependence of the released records does not help, since at most one rare point is typically present.
+
+\section{Independent records}\label{sec:ind}
+
+The sampler is simple. It chooses $m$ distinct records uniformly at random, puts them in random order and replaces each of them independently with probability $\gamma=\frac\alpha m$ by a uniformly random point of $[k]$. If the records are independent draws from $P$, the released records are exactly independent with law $(1-\gamma)P+\gamma\,\mathrm{Unif}$, and the joint error is at most $m\gamma=\alpha$. This is randomized response on a random subset of the data, followed by a random permutation. \citet{cheu} proposed shuffled randomized response for this problem and derived the privacy from general theorems on shuffling. The new part is a direct analysis, which is tight up to constants in all parameters.
+
+\begin{theorem}\label{th:indup}
+Let $k\ge2$, $\eps\le1$ and $\alpha\le\frac1{16}$. The sampler is $\eps$-private if $n\ge\frac{2m^2k}{\alpha\eps}$. It is $(\eps,\delta)$-private if $n\ge\frac{4\ell mk}{\alpha\eps}$ and $\delta\ge\eps(\frac\alpha{k\ell})^\ell$ for some real $\ell\ge1$.
+\end{theorem}
+\begin{proof}
+Fix a sequence $y\in[k]^m$ and let $r$ be the number of times that $a$ occurs in $y$. For a vector $N$ of counts and nonnegative weights $\beta_0,\ldots,\beta_m$ let
+\[\Omega_\beta(y;N)=\sum_{A\subseteq[m]}\beta_{|A|}\prod_{j=1}^k(N_j)_{s_j(A)},\]
+where $s_j(A)$ is the number of $i\in A$ with $y_i=j$ and $(N)_s=N(N-1)\cdots(N-s+1)$. With $\beta_s=\frac{(1-\gamma)^s}{(n)_s}(\frac\gamma k)^{m-s}$ and the counts $N$ of a data set $x$ this is the probability that the sampler releases $y$. The set $A$ contains the positions that are not replaced. These weights satisfy
+\begin{equation}\label{eq:weights}
+\frac{\beta_{s+1}}{\beta_s}=\frac{(1-\gamma)k}{\gamma(n-s)}\le\frac1\tau,\qquad\tau=\frac{\gamma n}{2k},
+\end{equation}
+for $s<m$, since $n\ge2m$. Let $e_a$ be the unit vector of $a$. We claim that \eqref{eq:weights} implies
+\begin{equation}\label{eq:claim}
+\Omega_\beta(y;N+e_a)\le(1+\eps)\,\Omega_\beta(y;N)\quad\text{if }r\le\eps\Bigl(\tau+\frac{N_a}2\Bigr)
+\end{equation}
+for all weights and all $m$. We use induction on $m$. The case $r=0$ is trivial. Let $r\ge1$, let $y'$ be $y$ without one of its entries $a$, and let $\beta'_s=\beta_{s+1}$. Since $(N_a+1)_s=(N_a)_s+s(N_a)_{s-1}$, symmetry gives
+\[\Omega_\beta(y;N+e_a)-\Omega_\beta(y;N)=r\,\Omega_{\beta'}(y';N).\]
+We split $\Omega_\beta(y;N)$ according to whether the removed position belongs to $A$. By \eqref{eq:weights}
+\[\Omega_\beta(y;N)\ge\tau\,\Omega_{\beta'}(y';N)+N_a\,\Omega_{\beta'}(y';N-e_a).\]
+If $N_a\ge1$, then $r-1\le\eps(\tau+\frac{N_a-1}2)$, because $\frac\eps2\le1$. So the induction hypothesis for $y'$, $\beta'$ and $N-e_a$ gives $\Omega_{\beta'}(y';N-e_a)\ge\frac{\Omega_{\beta'}(y';N)}{1+\eps}\ge\frac12\Omega_{\beta'}(y';N)$. Hence $\Omega_\beta(y;N)\ge(\tau+\frac{N_a}2)\Omega_{\beta'}(y';N)\ge\frac r\eps\Omega_{\beta'}(y';N)$, which proves \eqref{eq:claim}.
+
+Let $x$ and $x'$ differ in one record, which is $a$ in $x$ and $b$ in $x'$, and let $N$ be the counts of the other $n-1$ records. If $r\le T=\eps(\tau+\frac{N_a}2)$, then by \eqref{eq:claim} and the monotonicity of $\Omega_\beta$ in $N$
+\[\Omega_\beta(y;N+e_a)\le(1+\eps)\Omega_\beta(y;N)\le e^\eps\,\Omega_\beta(y;N+e_b).\]
+We have $\eps\tau=\frac{\eps\alpha n}{2mk}$. If $n\ge\frac{2m^2k}{\alpha\eps}$, then $T\ge m\ge r$ always, and the sampler is $\eps$-private. In the other case let $R$ be the number of released copies of $a$ for the data $x$. For every event $E$,
+\begin{align*}
+\Pr(M(x)\in E)&\le e^\eps\Pr(M(x')\in E)\\
+&+\sum_{y:r>T}\bigl(\Omega_\beta(y;N+e_a)-\Omega_\beta(y;N)\bigr),
+\end{align*}
+because $\Omega_\beta(y;N)\le\Omega_\beta(y;N+e_b)$. The sum is the probability that the differing record of $x$ is chosen and not replaced and that $R>T$. The record is chosen and not replaced with probability at most $\frac mn\le\frac{\alpha\eps}{4k\ell}$. Given this, let $R'=R-1$ be the number of copies of $a$ among the other $m-1$ released records. They come from the other $n-1$ records, so the mean of $R'$ is at most $\frac{mN_a}n+\frac\alpha k$, which we denote by $\mu$. The moment generating function of $R'$ is at most that of a binomial variable with the same mean, because sampling without replacement is dominated by sampling with replacement for convex functions \citep{hoeffding}. So $\Pr(R'\ge u)\le(\frac{e\mu}u)^u$ for $u\ge\mu$. Here $T=\frac{\eps n}{2m}\mu\ge\frac{2\ell k}\alpha\mu$ and $T\ge\eps\tau\ge2\ell\ge2$. With $u=T-1\ge\frac T2$ we get
+\[\Pr(R'>T-1)\le\Bigl(\frac{2e\mu}T\Bigr)^{T-1}\le\Bigl(\frac{e\alpha}{k\ell}\Bigr)^{2\ell-1}.\]
+So the sum is at most $\frac\eps4e^{2\ell-1}(\frac\alpha{k\ell})^{2\ell}\le\eps(\frac\alpha{k\ell})^\ell$, since $\frac{e^2\alpha}{k\ell}\le1$.
+\end{proof}
+
+\begin{theorem}\label{th:indlow}
+Let $k\ge2$, $\eps\le1$, $\alpha\le\frac1{480}$, and let $1\le\ell\le m$ be an integer. If $\delta\le\eps(\frac\alpha{k\ell})^\ell$, then every $(\eps,\delta)$-private independent sampler of $m$ records with joint error $\alpha$ for all distributions on $k+1$ points satisfies $n\ge\frac{\ell mk}{120\,\alpha\eps}$. In particular $n\ge\frac{m^2k}{120\,\alpha\eps}$ under pure privacy.
+\end{theorem}
+\begin{proof}
+Suppose that $n<\frac{\ell mk}{120\alpha\eps}$ and let $b=\frac{120\,\alpha}{mk}$. Then $nb\eps\le\ell$ and $mkb=120\alpha\le\frac14$. We use the distributions $P_S$ from the proof of Theorem~\ref{th:low} with this $b$. Let $q_S(j)$ be the probability of $j$ under the common law of the released records for data from $P_S$, and let $B_j$ be the event that at least $\ell$ released records are equal to $j$. For $j\in S$ and $S'=S\setminus\{j\}$ the argument for \eqref{eq:priv} gives $\E[e^{\eps H}]\le e^{\frac43(e-1)nb\eps}\le10^\ell$ and
+\[\Pr\nolimits_S(B_j)\le10^\ell\Bigl(\Pr\nolimits_{S'}(B_j)+\frac\delta\eps\Bigr).\]
+Under $P_S^{\otimes m}$ a batch contains a record different from $0$ with probability at most $mkb$. For the released batch this probability is at most $121\alpha\le\frac12$. So $(1-q_S(j))^m\ge\frac12$, and
+\[\tfrac12\tbinom m\ell q_S(j)^\ell\le\Pr\nolimits_S(B_j),\qquad\Pr\nolimits_{S'}(B_j)\le\tbinom m\ell q_{S'}(j)^\ell.\]
+Since $\binom m\ell\ge(\frac m\ell)^\ell$ and $(u+v)^{1/\ell}\le u^{1/\ell}+v^{1/\ell}$, taking the $\ell$-th root yields
+\begin{equation}\label{eq:root}
+q_S(j)\le20\,q_{S'}(j)+\frac{20\,\ell}m\Bigl(\frac\delta\eps\Bigr)^{1/\ell}\le20\,q_{S'}(j)+\frac{20\,\alpha}{mk}.
+\end{equation}
+We now use the accuracy. A batch from $P_S^{\otimes m}$ contains no $j\notin S$. So $u=\sum_{j\notin S}q_S(j)$ satisfies $1-(1-u)^m\le\alpha$, and $u\le\frac{2\alpha}m$. Let $v=\sum_{j\in S}q_S(j)$ and $z=mb|S|\le\frac14$. The probabilities that a batch contains no point of $S$ differ by at most $\alpha$, so $1-mv\le(1-v)^m\le(1-b|S|)^m+\alpha\le1-z+\frac{z^2}2+\alpha$, and $v\ge\frac{7z}{8m}-\frac\alpha m$. We take a uniformly random $S$ and sum \eqref{eq:root} over $j\in S$. As in the proof of Theorem~\ref{th:low} we get
+\[\frac{7kb}{16}-\frac\alpha m\le20\cdot\frac{2\alpha}m+\frac k2\cdot\frac{20\,\alpha}{mk}=\frac{50\,\alpha}m.\]
+But the left side is $\frac{51.5\,\alpha}m$. This is a contradiction.
+\end{proof}
+
+One could hope to avoid this cost with independent records that have different laws. For example, record $i$ could be responsible for a part of the rare points. Then no point would be repeated. This does not help.
+
+\begin{theorem}\label{th:noniid}
+Let $k\ge2$, $\eps\le1$, $\alpha\le10^{-6}$, and let $1\le\ell\le m$ be an integer. If $\delta\le\eps(\frac\alpha{k\ell})^\ell$, then every $(\eps,\delta)$-private mechanism with joint error $\alpha$ for all distributions on $k+1$ points, whose $m$ released records are independent but may have different laws, satisfies $n\ge\frac{\ell mk}{2000\,\alpha\eps}$.
+\end{theorem}
+The proof is in Appendix~\ref{app:noniid}. The error $\alpha$ is smaller than the probability that a batch contains a rare point. So for most points $j\in S$ at least half of the records must give $j$ a probability of the right order, and $j$ is repeated $\frac\ell2$ times almost as often as for a common law.
+
+Theorems~\ref{th:indup} and~\ref{th:indlow} match up to constants for all $\delta\le\frac{\alpha\eps}k$ if $\alpha$ is small enough. For larger $\delta$ one can release $m$ records of the data without any change. This is $(0,\frac mn)$-private and needs $n\ge\frac m\delta$, which is at most $\frac{mk}{\alpha\eps}$. The equation for $\ell$ shows that $\ell$ is of order $\log\frac\eps\delta/\log\frac{k\ell}\alpha$ as long as this is at most $m$. For a typical $\delta$, such as $10^{-9}$ with $k=100$, $\alpha=0.1$ and $\eps=1$, it lies between two and three. For $\delta\to0$ it is $m$. The dependence on $\eps$ improves on the upper bound of \citet{cheu} from $\eps^{-2}$ to $\eps^{-1}$.
+
+\section{Spread distributions}\label{sec:clip}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{fig.pdf}
+\caption{Left: records that are sufficient for joint error $\alpha=0.1$ with $m=30$, $k=100$ and $\eps=1$. The curve for independent records uses the exact value of the probability bounded in the proof of Theorem~\ref{th:indup}, the lines are the bounds of Theorems~\ref{th:indup} and~\ref{th:up}. Middle and right: dependent records under pure $1$-differential privacy, $k=100$, half of the points with probability $\frac{1.5}k$ and half with $\frac{0.5}k$. Middle: records that are sufficient for joint error $0.1$. Right: upper bounds on the joint error for $m=100$.}\label{fig}
+\end{figure*}
+
+We return to dependent records and use a Poisson number of private records. Let $\Bin(N,t)(r)$ denote the binomial probability of $r$. For a slope $e>0$ let
+\begin{align*}
+g(N,r)&=\max_{N'\ge0}e^{-e|N-N'|}\Bin(N',t)(r),\\
+\kappa(N,r)&=\frac{g(N,r)}{Z(N)},\qquad Z(N)=\sum_{r\ge0}g(N,r).
+\end{align*}
+The sum is finite by Lemma~\ref{lem:Z}. Let $\nu=\frac n2$ and $m'\ge m$. The mechanism draws $K\sim\Poi(\nu)$ and uses the first $\min\{K,n\}$ records. It computes their counts $N_j$, draws independent $R_j\sim\kappa(N_j,\cdot)$ with $t=\frac{m'}\nu$, forms the multiset with $R_j$ copies of $j$, orders it at random and releases the first $m$ elements. If there are fewer than $m$ elements, it adds copies of the first point.
+
+\begin{proposition}[Privacy]\label{prop:priv}
+Clipped thinning is $4e$-private. If $t\le1-e^{-e}$, it is $2(e+\log(1+\frac t{e^e-1}))$-private.
+\end{proposition}
+\begin{proof}
+For fixed $r$ the function $\log g(\cdot,r)$ is $e$-Lipschitz as a maximum of $e$-Lipschitz functions. So $\log Z$ is $e$-Lipschitz as well, and $\log\kappa(\cdot,r)$ is $2e$-Lipschitz. By Lemma~\ref{lem:Z}, $0\le\log Z\le\log(1+\frac t{e^e-1})$ if $t\le1-e^{-e}$, so then $\log\kappa(\cdot,r)$ changes by at most $e+\log(1+\frac t{e^e-1})$ between neighbors. The number $K$ is independent of the data. Given $K$, replacing a record changes at most two counts, each by one.
+\end{proof}
+
+\begin{lemma}\label{lem:Z}
+(a) If $t\le1-e^{-e}$, then $1\le Z(N)\le1+\frac t{e^e-1}$ for all $N$. (b) If $t\le\frac12$ and $e\le\frac14$, then for all $N$
+\[1\le Z(N)\le1+\frac5e\exp\Bigl(-\frac{e^2N}{45(t+e)}\Bigr).\]
+\end{lemma}
+\begin{proof}
+$Z(N)\ge1$ since $g(N,r)\ge\Bin(N,t)(r)$. For $0\le r\le N$ we have
+\begin{equation}\label{eq:inc}
+\frac{\Bin(N+1,t)(r)}{\Bin(N,t)(r)}=\frac{1-t}{1-\frac r{N+1}}.
+\end{equation}
+This is decreasing in $N$ and always at least $1-t$.
+
+(a) By assumption $1-t\ge e^{-e}$, so a smaller $N'$ never gives a larger value, and $g(N,r)=\max_{D\ge0}e^{-eD}\Bin(N+D,t)(r)$. The law $\Bin(N+D,t)$ is the convolution of $\Bin(N,t)$ and $\Bin(D,t)$, and a maximum of sums is at most the sum of the maxima. So $g(N,\cdot)\le\Bin(N,t)*g(0,\cdot)$ and $Z(N)\le Z(0)$. Clearly $g(0,0)=1$. For $r\ge1$ let $x=e^{-e}(1-t)$. Then
+\begin{align*}
+&e^{-eD}\Bin(D,t)(r)\\
+&\quad=\Bigl(\frac{te^{-e}}{1-x}\Bigr)^r\frac1{1-x}\cdot\binom Dr x^{D-r}(1-x)^{r+1}.
+\end{align*}
+The product of the binomial coefficient and the last two powers is the probability that the sum of $r+1$ independent geometric variables with success probability $1-x$ equals $D-r$. This is at most $1-x$, the largest probability of a single one. Hence $g(0,r)\le\rho^r$ with $\rho=\frac{te^{-e}}{1-x}$, and since $1-x=1-e^{-e}+te^{-e}$ we get $\sum_{r\ge1}g(0,r)\le\frac\rho{1-\rho}=\frac{te^{-e}}{1-e^{-e}}=\frac t{e^e-1}$.
+
+(b) Let $a=1-(1-t)e^{-e}$ and $b=1-(1-t)e^e$. By \eqref{eq:inc} the logarithm of $\Bin(N',t)(r)$ is concave in $N'\ge r$. It increases from $N$ to $N+1$ by more than $e$ only if $r>a(N+1)$, and it increases from $N$ to $N-1$ by more than $e$ only if $r<bN$. So $g(N,r)=\Bin(N,t)(r)$ unless $r>aN$ or $r<bN$, and
+\begin{align*}
+Z(N)-1\le{}&\sum_{D\ge0}e^{-eD}\Pr(\Bin(N+D,t)\ge aN)\\
+&+\sum_{D\ge0}e^{-eD}\Pr(\Bin(N-D,t)\le bN),
+\end{align*}
+where the second sum is over $D\le N$ and is absent if $b\le0$. For the first sum let $D_0=\frac{(a-t)N}{2t}$. We have $a-t=(1-t)(1-e^{-e})\in[0.44e,e]$. If $D\le D_0$, the mean is at most $tN+\frac{a-t}2N$, and Bernstein's inequality with the deviation $\frac{a-t}2N$ bounds the probability by $\exp(-\frac{(0.22e)^2N}{2(t+e)})\le A$, where $A=\exp(-\frac{e^2N}{45(t+e)})$. The terms with $D>D_0$ add up to at most $\frac{e^{-eD_0}}{1-e^{-e}}$, and $e^{-eD_0}\le\exp(-\frac{0.22e^2N}t)\le A$. So the first sum is at most $\frac{2A}{1-e^{-e}}$. For the second sum let $D_0=\frac{(t-b)N}{2t}$, where $t-b=(1-t)(e^e-1)\ge\frac e2$. If $D\le D_0$, the mean is at least $bN+\frac{t-b}2N$ and at most $tN$, so the probability is at most $\exp(-\frac{(e/4)^2N}{2t})\le A$. For the terms with $D>D_0$ we use $e^{-eD_0}\le\exp(-\frac{e^2N}{4t})\le A$. So this sum is at most $\frac{2A}{1-e^{-e}}$ as well, and $\frac4{1-e^{-e}}\le\frac5e$ for $e\le\frac14$.
+\end{proof}
+
+\begin{theorem}\label{th:spread}
+Let $\eps\le1$, $\alpha\le\frac12$ and $p_*\in(0,\frac1k]$. Let $L=\log\frac{40k}{\alpha\eps}$ and $m'=2m+8\log\frac8\alpha$. If
+\[n\ge4m'+\frac{1440L}{p_*\eps}+\frac{108}\eps\sqrt{\frac{m'L}{p_*}},\]
+then clipped thinning with slope $e=\frac\eps4$ is $\eps$-private and has joint error at most $\alpha$ for all $P$ with $\min_jp_j\ge p_*$.
+\end{theorem}
+\begin{proof}
+Privacy is Proposition~\ref{prop:priv}. Suppose first that $K$ may exceed $n$ without restriction. Then the $N_j$ are independent with laws $\Poi(\nu p_j)$. If $R_j$ had the law $\Bin(N_j,t)$, then the $R_j$ would be independent with laws $\Poi(m'p_j)$. The randomly ordered multiset would be a sequence of $\Poi(m')$ independent draws from $P$, and the released batch would have the law $P^{\otimes m}$ except if $\Poi(m')<m$. This has probability at most $e^{-m'/8}\le\frac\alpha8$, since $m\le\frac{m'}2$. The bound $K\le n$ fails with probability at most $e^{-n/6}\le\frac\alpha8$. It remains to replace the binomial laws by $\kappa$. Since $\kappa(N,r)\ge\frac{\Bin(N,t)(r)}{Z(N)}$, their distance is at most $1-\frac1{Z(N)}\le Z(N)-1$. The assumption gives $t=\frac{2m'}n\le\frac12$, and Lemma~\ref{lem:Z}(b) applies with the exponent $\theta N$, where $\theta=\frac{\eps^2}{180(4t+\eps)}\le1$. Since $\E e^{-\theta N}=e^{-\lambda(1-e^{-\theta})}\le e^{-\lambda\theta/2}$ for $N\sim\Poi(\lambda)$, the total cost is at most
+\[\sum_j\E[Z(N_j)-1]\le\frac{20k}\eps\exp\Bigl(-\frac{\nu p_*\eps^2}{360(4t+\eps)}\Bigr).\]
+This is at most $\frac\alpha2$ if $\nu p_*\eps^2\ge360(4t+\eps)L$. It is sufficient that $\nu\ge\frac{720L}{p_*\eps}$ and, since $t=\frac{m'}\nu$, that $\nu^2\ge\frac{2880\,m'L}{p_*\eps^2}$. Both follow from the assumption.
+\end{proof}
+
+For $p_*=\frac1{2k}$ this is the bound stated in the introduction. The two parts of Lemma~\ref{lem:Z} can be combined, so that only rare points pay the high price.
+
+\begin{corollary}\label{cor:mixed}
+Let $n$ satisfy the assumption of Theorem~\ref{th:spread} and suppose that at most $s\ge1$ points have $p_j<p_*$. If in addition $n\ge\frac{32\,sm'}{\alpha\eps}$, then clipped thinning with slope $\frac\eps4$ has joint error at most $\alpha$.
+\end{corollary}
+\begin{proof}
+Now $t=\frac{2m'}n\le\frac{\eps}{32}\le1-e^{-\eps/4}$, so by Lemma~\ref{lem:Z}(a) each rare point costs at most $\frac{t}{e^{\eps/4}-1}\le\frac{4t}\eps=\frac{8m'}{n\eps}\le\frac\alpha{4s}$. The other terms in the proof of Theorem~\ref{th:spread} are at most $\frac{3\alpha}4$ together.
+\end{proof}
+
+The order $\frac{sm}{\alpha\eps}$ is necessary here for $s<k$ and $p_*\le\frac3{4k}$. To see this, let $s$ points play the role of $1,\dots,k$ in the proof of Theorem~\ref{th:low}, and let the other $k-s$ points share the remaining mass equally in place of the point $0$. So the number of rare points, and not $k$, determines the cost of high accuracy. The points with probability zero count as rare if they are not known in advance. In the special case $s=k$ the corollary agrees with Theorem~\ref{th:up} up to constants and the term $\log\frac1\alpha$ in $m'$. The mechanism is the same for all $P$ and does not need to know $s$ or $p_*$.
+
+The kernel $\kappa$ can be computed to high precision. The set of relevant $r$ is finite up to a negligible tail, and $\log g$ is obtained from a table of $\log\Bin(N,t)(r)$ by one pass in each direction of $N$.
+
+\begin{theorem}\label{th:spreadlow}
+Let $k\ge2$, $m\ge20k$, $\eps\le1$ and $\delta\le\frac\eps{150}$. Every $(\eps,\delta)$-private mechanism with joint error $\frac1{25}$ for all $P$ on $k$ points with $\min_jp_j\ge\frac1{2k}$ satisfies $n\ge\frac{\sqrt{mk}}{17\,\eps}$. Moreover, every mechanism with this joint error satisfies $n\ge\frac m{14}$, even without privacy.
+\end{theorem}
+\begin{proof}
+Let $\gamma=\sqrt{5k/m}\le\frac12$. Let $P_+$ have probabilities $\frac{1+\gamma}k$ and $\frac{1-\gamma}k$ at the points $1$ and $2$ and $\frac1k$ elsewhere, and let $P_-$ be the same with $1$ and $2$ exchanged. Consider the event $G$ that a batch contains $1$ more often than $2$. Under $P_-^{\otimes m}$, Chernoff's bound gives
+\[\Pr(G)\le\bigl(1-\tfrac2k(1-\sqrt{1-\gamma^2})\bigr)^m\le e^{-m\gamma^2/k}<0.01,\]
+and the same bound holds for the complement of $G$ under $P_+^{\otimes m}$. So the mechanism satisfies $\Pr_+(G)\ge0.95$ and $\Pr_-(G)\le0.05$. Couple the data sets from $P_+$ and $P_-$ so that each record differs with probability $\frac{2\gamma}k$. Their distance $H$ has mean $h=\frac{2\gamma n}k$ and exceeds $10h$ with probability at most $0.1$. By group privacy
+\[0.95\le0.1+0.05\,e^{10h\eps}+\delta\,\frac{e^{10h\eps}-1}{e^\eps-1}.\]
+If $10h\eps\le2.7$, the right side is at most $0.1+0.745+\frac{14\delta}\eps<0.95$. So $h\eps>0.27$ and $n>\frac{0.135\,k}{\gamma\eps}=\frac{0.135\sqrt{mk}}{\sqrt5\,\eps}$. For the second bound note that the laws of the data under $P_+$ and $P_-$ have total variation distance at least $0.9$, since $G$ can be computed from the output. The divergence of one record is $\frac{2\gamma}k\log\frac{1+\gamma}{1-\gamma}\le\frac{4.4\gamma^2}k=\frac{22}m$. By Pinsker's inequality $0.9\le\sqrt{\frac{11n}m}$, so $n\ge\frac m{14}$.
+\end{proof}
+
+This is the argument that \citet{cheu} propose for Gaussians. A large batch tells the difference between two distributions, so it cannot be cheaper than a private test between them.
+
+The price of independence does not disappear for spread distributions.
+
+\begin{proposition}\label{prop:spreadind}
+Let $k\ge2$, $m\ge2000k$ and $\eps\le1$. Every $\eps$-private independent sampler with joint error $\frac1{25}$ for all $P$ with $\min_jp_j\ge\frac1{2k}$ satisfies $n\ge\frac{mk}{20\,\eps}$.
+\end{proposition}
+\begin{proof}
+Let $P$ be uniform and $P'=(1-\beta)P+\beta\,\delta_1$ with $\beta=\frac1{2k}$, where $\delta_1$ is the point mass at $1$. Then $P'$ is in the class and $\frac{1.25}k\le P'(1)\le\frac{1.5}k$. Let $q$ and $q'$ be the laws of a released record for data from $P$ and $P'$. We get data from $P'$ if we replace each record from $P$ independently with probability $\beta$ by $1$. The number $H$ of replaced records is independent of the original data. The event that all released records are $1$ has probability $q(1)^m$ or $q'(1)^m$, and so $q'(1)^m\le\E[e^{\eps H}]\,q(1)^m\le e^{(e-1)\eps\beta n}q(1)^m$.
+
+We show $q(1)<\frac{1.1}k$ and $q'(1)>\frac{1.15}k$. Let $R$ be the number of ones in the batch. By Chebyshev's inequality $R\ge\frac{1.05m}k$ has probability at most $\frac{400k}m\le0.2$ under $P^{\otimes m}$, so at most $0.24$ for the released batch. If $q(1)\ge\frac{1.1}k$, it would have probability at least $1-\frac{440k}m\ge0.78$ there. Similarly, $R\le\frac{1.2m}k$ has probability at most $0.3$ under $P'^{\otimes m}$ and at most $0.34$ for the released batch, but at least $0.77$ if $q'(1)\le\frac{1.15}k$. So $(e-1)\eps\beta n\ge m\log\frac{1.15}{1.1}\ge0.044\,m$, and $n\ge\frac{mk}{20\eps}$.
+\end{proof}
+
+This order is correct up to logarithms. We divide the data into $m$ equal parts and use clipped thinning to make one record from each part with error $\frac\alpha m$. The privacy does not change, since each private record is used in one part only. The released records are independent with a common law, and their joint error is at most $\alpha$. By Theorem~\ref{th:spread} for a single record,
+\[n\ge C\,\frac{mk}\eps\log\frac{mk}{\alpha\eps}\]
+is sufficient. For pure privacy and spread distributions, independence thus costs a factor of $\min\{\frac k\eps,\sqrt{mk}\}$ up to logarithms. It also follows that rare points cause the second factor $m$ and the factor $\frac1\alpha$ in the worst case, since the cost of independent records is $\frac{m^2k}{\alpha\eps}$ with them and about $\frac{mk}\eps$ without them.
+
+\section{Computations}\label{sec:num}
+
+We compute all numbers from the laws of the released counts and do not simulate. The Poisson laws are truncated where the remaining probability is negligible, and we use double precision.
+
+\paragraph{Independent records.} Figure~\ref{fig} (left) shows how many records the sampler of Section~\ref{sec:ind} needs for a given $\delta$. The number grows about linearly in $\log\frac1\delta$ and reaches the pure bound $1.8\cdot10^6$ near $\delta=10^{-140}$. For $\delta=10^{-8}$ it is $1.2\cdot10^5$, which is twice the bound of Theorem~\ref{th:up} for dependent records with pure privacy. For small $k$ we also computed the exact privacy loss for the number of copies of one point. It stayed within the guarantee of Theorem~\ref{th:indup} in all cases that we tried. This is only a check of a part of the proof, since it does not cover all events.
+
+\paragraph{Dependent records.} The counts of different points are independent in the Poisson version. So a bound for the joint law is obtained from the affinities $\sum_r\sqrt{p(r)q(r)}$ of the $k$ single laws. If $B$ is their product, then the total variation distance of the joint laws of the counts is at most $\sqrt{1-B^2}$, and this carries over to the released batch. We add the probabilities of the two Poisson events. The value of $m'$ and the Poisson mean are chosen so that these are at most $\frac\alpha{20}$ each, and clipped thinning uses the largest slope $e$ for which Proposition~\ref{prop:priv} guarantees $\eps=1$. The baseline of noisy counts adds discrete Laplace noise as in Section~\ref{sec:all} and thins the result with the same $t$. The second baseline is the pure independent sampler of \citet{cheu}, which applies randomized response to a subsample and runs on separate data for each released record. All reported errors are upper bounds.
+
+Figure~\ref{fig} (middle) shows how many records are sufficient for error $0.1$ in a spread example. Repetition is the best method for $m=1$ and needs a thousand times more records than the other methods for $m=1000$. Clipped thinning and noisy counts need similar numbers, $5153$ and $7311$ for $m=1000$. The bounds differ for small errors (right). For $m=100$ and $n=4000$ clipped thinning has error at most $2.1\cdot10^{-4}$, while the bound for noisy counts is $5.1\cdot10^{-2}$. With $n=8000$ the values are $1.5\cdot10^{-6}$ and $1.2\cdot10^{-2}$, where the first one is limited by the precision of the computation. This agrees with the analysis. Noise in a count changes the variance of every released count by an amount that decreases polynomially in $n$, and the change caused by clipping decreases exponentially.
+
+\begin{table}[t]
+\caption{Upper bounds on the joint error for tables of the Adult data, $\eps=1$ and $n=48{,}842$. The first line of each block gives the number $k$ of cells that occur and the smallest count.}\label{tab:adult}
+\vskip 0.05in\centering\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+$m$&clipped thinning&noisy counts\\\midrule
+\multicolumn{3}{@{}l}{sex, race, income ($k=20$, smallest count $11$)}\\
+$100$&$0.0001$&$0.0011$\\
+$1000$&$0.0002$&$0.0079$\\
+$10{,}000$&$0.058$&$0.070$\\\midrule
+\multicolumn{3}{@{}l}{education, sex, income ($k=62$, smallest count $1$)}\\
+$100$&$0.013$&$0.023$\\
+$1000$&$0.044$&$0.069$\\
+$10{,}000$&$0.41$&$0.28$\\\midrule
+\multicolumn{3}{@{}l}{five attributes ($k=1215$, smallest count $1$)}\\
+$100$&$0.16$&$0.29$\\
+$1000$&$0.51$&$0.72$\\\bottomrule
+\end{tabular}
+\end{table}
+
+For real probability vectors we take cell frequencies of the Adult census data \citep{adult} as $P$ and consider $n=48{,}842$ new records from $P$. Table~\ref{tab:adult} shows three tables of increasing size. The cells that occur are treated as known. With $20$ cells a batch of $1000$ records has error at most $0.0002$. With $1215$ cells most cells are rare, and the bounds are large already for $m=1000$, as Theorem~\ref{th:low} suggests. The last attributes are work class, education, marital status, sex and income. Noisy counts have the smaller bound when the batch is large and rare cells dominate, since the slope $e$ must then be reduced to nearly $\frac\eps4$. Theorem~\ref{th:up} and Theorem~\ref{th:spread} thus describe different regimes, and a user can compute both bounds in advance for a guess of $P$ and choose the mechanism.
+
+\section{Discussion}
+
+Exact independence is a natural requirement for a batch of synthetic records, but it is not needed for any use of the batch that is covered by the joint error $\alpha$. On finite sets it is expensive. It costs a factor of order $\log\frac\eps\delta/\log\frac{k\ell}\alpha$ under approximate privacy and a factor $m$ under pure privacy. It can be given up if pure privacy or a very small $\delta$ is wanted. A dependent batch with joint error $\alpha$ can be coupled with an independent one so that the two are equal with probability at least $1-\alpha$.
+
+For spread distributions the logarithms remain open. For $m<20k$ our lower bound in Theorem~\ref{th:spreadlow} does not apply. The Gaussian results of \citet{moayedi} suggest that independence is cheap under approximate privacy if there are no rare points. Another step is to turn Corollary~\ref{cor:mixed} into a matching bound for each single $P$.
+
+\bibliography{refs}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\section{Proof of Theorem~\ref{th:noniid}}\label{app:noniid}
+Suppose that $n<\frac{\ell mk}{2000\alpha\eps}$. Let $b=\frac{1000\,\alpha}{mk}$ and $\ell'=\lceil\frac\ell2\rceil$. Then $nb\eps\le\frac\ell2\le\ell'$ and $mkb=1000\alpha\le10^{-3}$. We use the distributions $P_S$ from the proof of Theorem~\ref{th:low} with this $b$. Let $q_{S,i}(j)$ be the probability that record $i$ is $j$ for data from $P_S$, and let $\mu_S(j)=\sum_iq_{S,i}(j)$.
+
+\paragraph{Most records are correct.}
+Let $A$ be the set of pairs $(i,j)$ with $i\le m$, $j\in S$ and $q_{S,i}(j)<b$. Consider the event that for some $(i,j)\in A$ record $i$ is $j$ and all other records are $0$. With $z=mb|S|\le1000\alpha$ it has probability at least $|A|b(1-z)$ under $P_S^{\otimes m}$ and at most $\sum_Aq_{S,i}(j)$ for the released batch. Since $|A|b\le z$ and $z^2\le10^6\alpha^2\le\alpha$,
+\[
+ \sum_{(i,j)\in A}\bigl(b-q_{S,i}(j)\bigr)\le\alpha+z^2\le2\alpha .
+\]
+So at most $\frac{4\alpha}b=\frac{mk}{250}$ pairs with $j\in S$ have $q_{S,i}(j)<\frac b2$. Call $j\in S$ good if $q_{S,i}(j)\ge\frac b2$ for at least $\frac m2$ records $i$. All but at most $\frac k{125}$ points of $S$ are good.
+
+\paragraph{Privacy.}
+Let $B_j$ be the event that at least $\ell'$ released records are equal to $j$. For $j\in S$ and $S'=S\setminus\{j\}$ we get as in the proof of Theorem~\ref{th:indlow}
+\[
+ \Pr\nolimits_S(B_j)\le10^{\ell'}\Bigl(\Pr\nolimits_{S'}(B_j)+\frac\delta\eps\Bigr).
+\]
+Let $j$ be good and $h=\lceil\frac m2\rceil\ge\ell'$. The number of records equal to $j$ is stochastically at least binomial with $h$ trials and success probability $\frac b2$, so
+\[
+ \Pr\nolimits_S(B_j)\ge\tbinom h{\ell'}\bigl(\tfrac b2\bigr)^{\ell'}\bigl(1-\tfrac b2\bigr)^h\ge\tfrac12\Bigl(\frac{mb}{4\ell'}\Bigr)^{\ell'} .
+\]
+By independence and a union bound over the sets of $\ell'$ records,
+\[
+ \Pr\nolimits_{S'}(B_j)\le\frac{\mu_{S'}(j)^{\ell'}}{\ell'!}\le\Bigl(\frac{e\,\mu_{S'}(j)}{\ell'}\Bigr)^{\ell'} .
+\]
+Moreover $(\frac\delta\eps)^{1/\ell'}\le(\frac\alpha{k\ell})^{\ell/\ell'}\le\frac\alpha{k\ell'}$, because $\ell\ge\ell'$. We take the $\ell'$-th root and multiply by $\ell'$. This gives
+\[
+ \frac{mb}4=\frac{250\,\alpha}k\le20\Bigl(e\,\mu_{S'}(j)+\frac\alpha k\Bigr),
+\]
+so that $\mu_{S'}(j)\ge\frac{11.5\,\alpha}{ek}$ for every good $j$.
+
+\paragraph{Accuracy.}
+A batch from $P_S^{\otimes m}$ contains no $j\notin S$. So $u_i=\sum_{j\notin S}q_{S,i}(j)$ satisfy $1-\prod_i(1-u_i)\le\alpha$ and $\sum_{j\notin S}\mu_S(j)=\sum_iu_i\le-\log(1-\alpha)\le1.01\,\alpha$. Let $S$ be uniformly random. As in the proof of Theorem~\ref{th:low}
+\[
+ \E\sum_{j\in S}\mu_{S\setminus\{j\}}(j)=\E\sum_{j\notin S}\mu_S(j)\le1.01\,\alpha .
+\]
+On the other hand the left-hand side is at least $(\frac k2-\frac k{125})\frac{11.5\,\alpha}{ek}\ge2\alpha$. This is a contradiction.
+\qed
+
+\end{document}
